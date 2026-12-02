@@ -2,7 +2,7 @@
 
 **Serveur vocal WebRTC indépendant pour OpenSimulator 0.9.3.1 / .NET 8, avec appels privés, voix de groupe et conférences à plusieurs avatars.**
 
-**[Read the complete English documentation](README.md)** · [Guide d'installation français](docs/INSTALLATION_FR.md) · [Téléchargements v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1)
+**[Read the complete English documentation](README.md)** · [Guide d'installation français](docs/INSTALLATION_FR.md) · [Téléchargements v1.0.2](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2)
 
 **BloodMoon Voice** permet d'héberger son **propre serveur vocal** pour une grille OpenSimulator, sans dépendre de Vivox. Développé à partir de WolfVoice, il intègre les corrections et évolutions BloodMoon pour la spatialisation, les appels privés et les conférences écrites et vocales entre plusieurs avatars.
 
@@ -10,7 +10,7 @@
 
 | Fonctionnalité | Ce qu'elle apporte |
 | --- | --- |
-| **Voix de proximité** | Entendre les avatars autour de soi, avec une atténuation selon la distance et un son identique à gauche et à droite. |
+| **Voix de proximité** | Atténuation avec la distance et spatialisation directionnelle douce (80/60). |
 | **Appels vocaux privés** | Appeler un autre avatar directement depuis une conversation IM privée. |
 | **Voix des groupes OpenSimulator** | Participer aux appels vocaux des groupes habituels et recevoir les invitations. |
 | **Conférences IM AdHoc** | Créer une conversation écrite entre plusieurs avatars, sans créer de groupe OpenSimulator. |
@@ -26,7 +26,7 @@ La voix de proximité, les appels privés et la voix des groupes nécessitent le
 
 | Étape | Dépôt | À installer |
 | --- | --- | --- |
-| **1 — Serveur vocal** | [BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) | Le serveur WebRTC et ses paramètres réseau, TLS et clés. |
+| **1 — Serveur vocal** | [BloodMoon Voice v1.0.2](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2) | Le serveur WebRTC et ses paramètres réseau, TLS et clés. |
 | **2 — Modules des simulateurs** | [OpenSimulator v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3) | **Les trois paires DLL/PDB compatibles**, sur chaque simulateur concerné. |
 | **3 — Service central de conférences** | [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences) | L'**API PHP/MySQL**, sur ton serveur web, pour les conférences AdHoc. |
 
@@ -57,7 +57,7 @@ L'API de production BloodMoon n'est **pas un service public accessible sans auto
 
 ## Téléchargements, développement et remerciements
 
-La [release BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) fournit le binaire exact testé sur BloodMoon, les modules compatibles inchangés et l’installateur actualisé `BloodMoon-Voice-installer-v1.0.1.tar.gz`. Pour un serveur existant compatible, remplacer uniquement le binaire : [mise à jour et restauration manuelle](docs/UPGRADE-v1.0.1.fr.md).
+La [release BloodMoon Voice v1.0.2](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2) fournit le binaire exact testé sur BloodMoon, les modules compatibles inchangés et l’installateur actualisé `BloodMoon-Voice-installer-v1.0.2.tar.gz`. Pour un serveur existant compatible, remplacer uniquement le binaire : [mise à jour et restauration manuelle](docs/UPGRADE-v1.0.2.fr.md).
 
 Les développeurs peuvent utiliser le bouton **Fork** du dépôt pour créer et faire évoluer leur propre version. Les sources initiales proviennent de [WolfVoice BloodMoon v0.2.0-bloodmoon.4](https://github.com/Vlad-BloodMoon/wolfvoice/releases/tag/v0.2.0-bloodmoon.4).
 
