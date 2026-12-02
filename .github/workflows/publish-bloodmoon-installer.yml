@@ -1,11 +1,6 @@
 name: Publish BloodMoon Voice installer bundle
 
 on:
-  push:
-    paths:
-      - .github/workflows/publish-bloodmoon-installer.yml
-      - setup.sh
-      - contrib/**
   workflow_dispatch:
 
 permissions:
@@ -13,6 +8,7 @@ permissions:
 
 jobs:
   package-installer:
+    if: github.ref == 'refs/tags/v1.0.0'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
