@@ -1,7 +1,7 @@
 name: Build spatial voice test binary
 on:
   push:
-    branches: ["fix/spatial-listener-axes", "fix/spatial-voice-stereo-balance"]
+    branches: ["fix/spatial-listener-axes", "fix/spatial-voice-stereo-balance", "fix/spatial-gentle-pan"]
     paths: ["src/**", "tests/**", "Cargo.*", ".github/workflows/spatial-build.yml"]
   workflow_dispatch:
 permissions:
@@ -75,13 +75,13 @@ jobs:
           set -eu
           mkdir package
           cp target/x86_64-unknown-linux-musl/release/wolfvoice package/wolfvoice
-          cp docs/SPATIAL_INVESTIGATION.md package/README.md
+          cp docs/SPATIAL_GENTLE_TEST.md package/README.md
           git rev-parse HEAD > package/COMMIT.txt
           cd package
           sha256sum wolfvoice > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: wolfvoice-spatial-test-compatible-linux-x86_64
+          name: wolfvoice-gentle-pan-test-linux-x86_64
           path: package/
           if-no-files-found: error
