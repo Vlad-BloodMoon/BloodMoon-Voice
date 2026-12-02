@@ -882,7 +882,7 @@ mod tests {
             let out = mix_room(&[listener.clone(), speaker.clone()]);
             let audio = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
             assert!(audio.iter().any(|s| s.abs() > 0.01));
-            assert!(audio.chunks_exact(2).all(|p| p[0] == p[1]));
+            assert!(audio.as_chunks::<2>().0.iter().all(|p| p[0] == p[1]));
         }
     }
 
