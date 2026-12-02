@@ -115,6 +115,7 @@ pub struct Session {
     /// same media, a different region's room.
     room: RwLock<RoomKey>,
     pub spatial: bool,
+    pub spatial_profile: RwLock<mixer::SpatialProfile>,
 
     pub state: RwLock<SpatialState>,
     /// Listener-chosen gain per speaker, already converted out of the viewer's
@@ -185,6 +186,7 @@ impl Session {
             agent_id,
             room: RwLock::new(room),
             spatial,
+            spatial_profile: RwLock::new(mixer::SpatialProfile::default()),
             state: RwLock::new(SpatialState::identity()),
             gains: RwLock::new(HashMap::new()),
             mutes: RwLock::new(HashMap::new()),
@@ -573,6 +575,7 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
 
     for (li, listener) in members.iter().enumerate() {
         let lstate = frames[li].placed;
+        let profile = *listener.spatial_profile.read();
         let listening = listener.joined.load(Ordering::Acquire);
         let mut contributions: Vec<mixer::Contribution<'_>> = Vec::new();
         // A listener that has not joined is mixed nothing at all (silence).
@@ -607,13 +610,13 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     let dz = sstate.avatar_pos[2] - lstate.listener_pos[2];
                     (dx * dx + dy * dy + dz * dz).sqrt()
                 };
-                let dg = mixer::distance_gain(d);
+                let dg = profile.gain(d);
                 if dg <= 0.0 {
                     continue; // out of range entirely
                 }
                 gain *= dg;
                 // Gentle directional proximity; neither channel can be silenced by panning.
-                mixer::proximity_pan_weights(sstate.avatar_pos, lstate.listener_pos, lstate.listener_rot)
+                profile.pan(sstate.avatar_pos, lstate.listener_pos, lstate.listener_rot)
             } else {
                 // Group/IM voice is not positional: centre everyone.
                 (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2)
@@ -637,12 +640,12 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     let dz = npc.pos[2] - lstate.listener_pos[2];
                     (dx * dx + dy * dy + dz * dz).sqrt()
                 };
-                let dg = mixer::distance_gain(d);
+                let dg = profile.gain(d);
                 if dg <= 0.0 {
                     continue;
                 }
                 gain *= dg;
-                let pan = mixer::proximity_pan_weights(npc.pos, lstate.listener_pos, lstate.listener_rot);
+                let pan = profile.pan(npc.pos, lstate.listener_pos, lstate.listener_rot);
                 contributions.push(mixer::Contribution { frame: &npc.frame, gain, pan });
             }
         }
