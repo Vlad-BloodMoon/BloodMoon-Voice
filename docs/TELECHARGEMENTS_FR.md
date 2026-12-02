@@ -1,6 +1,6 @@
 # WolfVoice BloodMoon — téléchargements vérifiés
 
-**[Guide d'installation de l'ensemble serveur + DLL + API AdHoc](COMPLETE_STACK.md)** — serveur BloodMoon Voice v1.0.0, modules OpenSimulator **v0.9.3.1-webrtc.3 exclusivement**, et API PHP/MySQL du [dépôt indépendant des conférences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences). **La DLL régionale AdHoc est déjà incluse dans le pack .3 ; ne pas la remplacer par une plus ancienne.**
+**[Guide d'installation de l'ensemble serveur + DLL + API AdHoc](COMPLETE_STACK.md)** — serveur BloodMoon Voice v1.0.1, modules OpenSimulator **v0.9.3.1-webrtc.3 exclusivement**, et API PHP/MySQL du [dépôt indépendant des conférences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences). **La DLL régionale AdHoc est déjà incluse dans le pack .3 ; ne pas la remplacer par une plus ancienne.**
 
 **Version complète recommandée : `v0.2.0-bloodmoon.4` (serveur) + `v0.9.3.1-webrtc.3` (modules OpenSimulator 0.9.3.1 / .NET 8).**
 
@@ -8,14 +8,14 @@
 
 | Téléchargement | Où l'utiliser |
 | --- | --- |
-| [Serveur WolfVoice BloodMoon, Linux x86-64](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/wolfvoice-x86_64-linux-musl) | Serveur vocal |
-| [SHA-256 du binaire serveur](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/wolfvoice-x86_64-linux-musl.sha256) | Contrôle avant installation |
-| [**Pack complet WebRTC OpenSim 0.9.3.1 — 3 DLL/PDB**](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip) | **Chaque simulateur** |
-| [SHA-256 du ZIP de modules](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip.sha256) | Contrôle du paquet |
+| [Serveur WolfVoice BloodMoon, Linux x86-64](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/wolfvoice-x86_64-linux-musl) | Serveur vocal |
+| [SHA-256 du binaire serveur](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/wolfvoice-x86_64-linux-musl.sha256) | Contrôle avant installation |
+| [**Pack complet WebRTC OpenSim 0.9.3.1 — 3 DLL/PDB**](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip) | **Chaque simulateur** |
+| [SHA-256 du ZIP de modules](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip.sha256) | Contrôle du paquet |
 | [Release source des modules OpenSimulator `.3`](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3) | Sources et historique |
 | [API AdHoc et documentation](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences/releases/tag/v0.1.0) | Service central de conférences ; installation distincte |
 | [Fichier exemple WolfVoice](../contrib/wolfvoice-fresh-grid.ini.example) | Exemple à adapter, sans clé privée |
-| [**Nouvel installateur BloodMoon Voice** avec scripts TLS — `.tar.gz`](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/BloodMoon-Voice-installer-v1.0.0.tar.gz) | **Nouvelle installation serveur uniquement** |
+| [**Nouvel installateur BloodMoon Voice** avec scripts TLS — `.tar.gz`](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/BloodMoon-Voice-installer-v1.0.1.tar.gz) | **Nouvelle installation serveur uniquement** |
 
 ## Le paquet complet des modules
 
@@ -37,7 +37,7 @@ Voix locale avec axes corrigés, indicateurs de parole, volume individuel, appel
 
 ## Si ton serveur fonctionne déjà
 
-Le binaire `.4` est **identique** à celui des releases BloodMoon `.2` et `.3`. **Ne redémarre pas et ne remplace pas le serveur** uniquement pour ces nouvelles fonctions : mets à jour les DLL et le fichier INI de **chaque simulateur**. Ne relance pas `setup.sh` sur un serveur existant.
+La v1.0.1 remplace le binaire historique `.4` pour corriger l’audibilité latérale. Sur un serveur déjà compatible, remplacer uniquement le binaire et redémarrer le service vocal. Ne pas relancer `setup.sh` ni remplacer les DLL. Voir [la procédure de mise à jour et de restauration manuelle](UPGRADE-v1.0.1.fr.md).
 
 ## Installation et documentation
 
