@@ -612,7 +612,8 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     continue; // out of range entirely
                 }
                 gain *= dg;
-                mixer::pan_weights(sstate.avatar_pos, lstate.listener_pos, lstate.listener_rot)
+                // Distance-only proximity: identical audio in both ears, independent of heading.
+                (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2)
             } else {
                 // Group/IM voice is not positional: centre everyone.
                 (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2)
@@ -641,7 +642,7 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     continue;
                 }
                 gain *= dg;
-                let pan = mixer::pan_weights(npc.pos, lstate.listener_pos, lstate.listener_rot);
+                let pan = (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2);
                 contributions.push(mixer::Contribution { frame: &npc.frame, gain, pan });
             }
         }
@@ -864,27 +865,25 @@ mod tests {
     }
 
     #[test]
-    fn each_listener_gets_its_own_mix() {
-        // The whole point of per-listener mixing: A hears B on one side while B
-        // hears A on the other. A shared room mix cannot express this.
-        let a = session("a", "agent-a", [0.0, 0.0, 0.0]);
-        let b = session("b", "agent-b", [0.0, -5.0, 0.0]);
-        loud(&a);
-        loud(&b);
-        let out = mix_room(&[a.clone(), b.clone()]);
-
-        let for_a = out.iter().find(|o| o.session.id == "a").unwrap();
-        let for_b = out.iter().find(|o| o.session.id == "b").unwrap();
-
-        // Both face local +X: B is south (-Y), on A's right.
-        let a_left: f32 = for_a.stereo.iter().step_by(2).map(|s| s.abs()).sum();
-        let a_right: f32 = for_a.stereo.iter().skip(1).step_by(2).map(|s| s.abs()).sum();
-        assert!(a_right > a_left, "A should hear B to the right");
-
-        // A is north (+Y), on B's left.
-        let b_left: f32 = for_b.stereo.iter().step_by(2).map(|s| s.abs()).sum();
-        let b_right: f32 = for_b.stereo.iter().skip(1).step_by(2).map(|s| s.abs()).sum();
-        assert!(b_left > b_right, "B should hear A to the left");
+    fn proximity_is_equally_audible_in_all_directions() {
+        let listener = session("a", "agent-a", [0.0; 3]);
+        let speaker = session("b", "agent-b", [3.0, 0.0, 0.0]);
+        for degrees in 0..360 {
+            let angle = (degrees as f64).to_radians();
+            listener.apply_data(&proto::ViewerDataMessage {
+                listener_rot: Some([0.0, 0.0, (angle / 2.0).sin(), (angle / 2.0).cos()]),
+                ..Default::default()
+            });
+            speaker.apply_data(&proto::ViewerDataMessage {
+                avatar_pos: Some([3.0 * angle.cos(), 3.0 * angle.sin(), 0.0]),
+                ..Default::default()
+            });
+            loud(&speaker);
+            let out = mix_room(&[listener.clone(), speaker.clone()]);
+            let audio = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
+            assert!(audio.iter().any(|s| s.abs() > 0.01));
+            assert!(audio.chunks_exact(2).all(|p| p[0] == p[1]));
+        }
     }
 
     #[test]

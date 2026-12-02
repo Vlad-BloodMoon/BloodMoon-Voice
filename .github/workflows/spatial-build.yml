@@ -1,8 +1,8 @@
 name: Build spatial voice test binary
 on:
   push:
-    branches: ["fix/spatial-listener-axes"]
-    paths: ["src/**", "Cargo.*", ".github/workflows/spatial-build.yml"]
+    branches: ["fix/spatial-listener-axes", "fix/spatial-voice-stereo-balance"]
+    paths: ["src/**", "tests/**", "Cargo.*", ".github/workflows/spatial-build.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/voice-cmake"
           "$RUNNER_TEMP/voice-cmake/bin/pip" install cmake==3.31.6
           echo "$RUNNER_TEMP/voice-cmake/bin" >> "$GITHUB_PATH"
+      - name: Run regression tests
+        run: cargo test --locked
       - name: Build static Linux x86_64 binary
         env:
           CC_x86_64_unknown_linux_musl: musl-gcc
