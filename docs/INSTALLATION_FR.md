@@ -4,7 +4,7 @@
 
 Ce parcours concerne **une nouvelle installation** sur un serveur Ubuntu 24.04
 Linux x86-64 avec systemd, et des simulateurs OpenSim 0.9.3.1 / .NET 8.
-Il installe le **serveur BloodMoon Voice v1.0.0 (binaire de la version BloodMoon v0.2.0-bloodmoon.4)**, avec le correctif des axes, sans compilation. **Cette commande seule ne déploie pas le service central de conférences AdHoc.**
+Il installe le **serveur BloodMoon Voice v1.0.1** avec une écoute de proximité équilibrée gauche/droite, sans compilation. **Cette commande seule ne déploie pas le service central de conférences AdHoc.**
 
 Si la voix fonctionne déjà, suivre plutôt [la mise à jour en fin de page](#mise-à-jour-dun-serveur-déjà-installé).
 Ne pas lancer l'installateur pour mettre à jour un service personnalisé.
@@ -54,12 +54,12 @@ Ne pas activer ou réinitialiser UFW à distance sans préserver votre accès SS
 
 ## Composants obligatoires pour les conférences AdHoc complètes
 
-**[Guide des trois dépôts et de leurs rôles](COMPLETE_STACK.md)** : utiliser le serveur [BloodMoon Voice v1.0.0](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.0), **uniquement les DLL/PDB de la release [OpenSimulator v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3)**, puis déployer séparément **l'API centrale PHP/MySQL** du dépôt [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences) pour une grille auto-hébergée. La DLL régionale AdHoc est **déjà intégrée** dans la release .3 : **ne pas la remplacer par une ancienne DLL issue du dépôt AdHoc**. Il faut configurer ConferenceApiUrl sur chaque simulateur participant.
+**[Guide des trois dépôts et de leurs rôles](COMPLETE_STACK.md)** : utiliser le serveur [BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1), **uniquement les DLL/PDB de la release [OpenSimulator v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3)**, puis déployer séparément **l'API centrale PHP/MySQL** du dépôt [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences) pour une grille auto-hébergée. La DLL régionale AdHoc est **déjà intégrée** dans la release .3 : **ne pas la remplacer par une ancienne DLL issue du dépôt AdHoc**. Il faut configurer ConferenceApiUrl sur chaque simulateur participant.
 
 ## 3. Installer le serveur vocal
 
 **Sur la machine du serveur vocal**, télécharger le dossier d'installation
-complet pour inclure les scripts de renouvellement TLS. La commande télécharge **l'archive d'installation BloodMoon Voice `v1.0.0`**, incluant les scripts de renouvellement TLS. Elle **ne compile rien** et utilise un installateur épinglé sur la release BloodMoon Voice `v1.0.0` (issue du code de WolfVoice BloodMoon `.4`). Le serveur WolfVoice officiel ne comprend pas encore tous les correctifs BloodMoon.
+complet pour inclure les scripts de renouvellement TLS. La commande télécharge **l'archive d'installation BloodMoon Voice `v1.0.1`**, incluant les scripts de renouvellement TLS. Elle **ne compile rien** et utilise un installateur épinglé sur la release BloodMoon Voice `v1.0.1` (nouveau binaire validé sur BloodMoon). Le serveur WolfVoice officiel ne comprend pas encore tous les correctifs BloodMoon.
 
 ```bash
 (
@@ -68,7 +68,7 @@ sudo apt-get update
 sudo apt-get install -y curl ca-certificates openssl python3
 mkdir -p "$HOME/wolfvoice-installation"
 cd "$HOME/wolfvoice-installation"
-curl -fL https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/BloodMoon-Voice-installer-v1.0.0.tar.gz -o wolfvoice-installation.tar.gz
+curl -fL https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/BloodMoon-Voice-installer-v1.0.1.tar.gz -o wolfvoice-installation.tar.gz
 mkdir -p source
 tar -xzf wolfvoice-installation.tar.gz -C source
 cd source
@@ -193,8 +193,8 @@ constituent pas une autorisation d'utiliser le service.
 Pour mettre à jour des modules **déjà compatibles avec la même base**, remplacer uniquement `WebRtcVoiceRegionModule.dll` et son `.pdb`, conserver les autres DLL, la configuration et les clés, puis redémarrer. Les étapes ci-dessous installent les **trois paires compatibles** pour une nouvelle installation.
 
 Télécharger :
-- [WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip)
-- [sa somme de contrôle](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip.sha256)
+- [WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip)
+- [sa somme de contrôle](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip.sha256)
 
 Sous Linux, depuis le dossier contenant ces deux téléchargements :
 `sha256sum -c WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip.sha256`.
@@ -290,7 +290,7 @@ Redémarrer le simulateur. Avec un viewer compatible WebRTC :
    (À propos du terrain → Son → Autoriser la voix).
 2. Avec deux avatars, tester la voix locale dans les deux sens.
 3. Tester les indicateurs de parole et le volume individuel.
-4. Marcher en parlant et tourner l'avatar pour vérifier la spatialisation.
+4. Marcher en parlant, tourner l'avatar à distance égale et vérifier le volume identique à gauche et à droite, puis tester l'atténuation avec la distance.
 5. Tester un appel privé IM, raccrocher, puis vérifier le retour à la voix locale.
 6. Pour les conférences AdHoc, ouvrir un IM à plusieurs avatars, envoyer des messages et vérifier leur réception par tous, puis lancer un appel vocal facultatif. Tester le raccrochage et le retour individuel.
 7. Refaire le test avec des avatars sur **deux simulateurs différents**, chacun configuré avec les modules `.3`, les clés et `ConferenceApiUrl`.
@@ -325,7 +325,7 @@ Sauvegarder le binaire actuel, remplacer uniquement
 `wolfvoice.service` pendant une courte interruption annoncée.
 Conserver le compte, l'unité systemd, les certificats, les clés et le pare-feu.
 
-Le **correctif des axes côté serveur** ne demande pas de nouvelle DLL. En revanche, pour les **conférences texte/voix AdHoc**, installer `v0.9.3.1-webrtc.3` et définir `ConferenceApiUrl` sur chaque simulateur.
+Le **correctif de proximité v1.0.1** ne demande pas de nouvelle DLL. Voir [les commandes de mise à jour et de restauration manuelle](UPGRADE-v1.0.1.fr.md). En revanche, pour les **conférences texte/voix AdHoc**, installer `v0.9.3.1-webrtc.3` et définir `ConferenceApiUrl` sur chaque simulateur.
 
 Développé à partir de WolfVoice, par Shadow Wolf, Lone Wolf et les contributeurs.
 
