@@ -1,0 +1,63 @@
+name: Publish field-tested BloodMoon Voice v1.0.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v1.0.2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: bloodmoon-voice-v1.0.2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Vlad-BloodMoon/BloodMoon-Voice' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TESTED: 7a8438765816031d47943e6de81bcd8fc51617b5
+      TAG: v1.0.2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify tested source and download exact binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$TESTED" HEAD -- src tests Cargo.toml Cargo.lock
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46873261825" --jq '.head_sha + " " + .conclusion' | grep -Fx "$TESTED success"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15600230905" --jq '.workflow_run.id' | grep -Fx 46873261825
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15600230905/zip" > tested.zip
+          mkdir tested dist
+          unzip -j tested.zip COMMIT.txt SHA256SUMS wolfvoice -d tested
+          test "$(cat tested/COMMIT.txt)" = "$TESTED"
+          (cd tested && sha256sum -c SHA256SUMS)
+          install -m 755 tested/wolfvoice dist/wolfvoice-x86_64-linux-musl
+          cmp tested/wolfvoice dist/wolfvoice-x86_64-linux-musl
+          (cd dist && sha256sum wolfvoice-x86_64-linux-musl > wolfvoice-x86_64-linux-musl.sha256)
+          printf 'Tested source: %s\nBuild run: 46873261825\nArtifact: 15600230905\nRelease source: %s\n' "$TESTED" "$GITHUB_SHA" > dist/SERVER_PROVENANCE.txt
+          cat dist/wolfvoice-x86_64-linux-musl.sha256 >> dist/SERVER_PROVENANCE.txt
+      - name: Preserve matching modules and package updated installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          module=WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip
+          gh release download v1.0.1 --repo "$GITHUB_REPOSITORY" --pattern "$module" --pattern "$module.sha256" --dir dist
+          (cd dist && sha256sum -c "$module.sha256")
+          bash -n setup.sh
+          grep -Fq 'RELEASE_TAG="v1.0.2"' setup.sh
+          tar -czf dist/BloodMoon-Voice-installer-v1.0.2.tar.gz setup.sh contrib/10-open-acme-port.sh contrib/10-close-acme-port.sh contrib/10-install-wolfvoice-cert.sh contrib/wolfvoice.service contrib/wolfvoice.ini contrib/wolfvoice-fresh-grid.ini.example
+          (cd dist && sha256sum BloodMoon-Voice-installer-v1.0.2.tar.gz > BloodMoon-Voice-installer-v1.0.2.tar.gz.sha256 && sha256sum -c BloodMoon-Voice-installer-v1.0.2.tar.gz.sha256 && sha256sum -c wolfvoice-x86_64-linux-musl.sha256)
+      - name: Publish only after all assets are verified
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite." >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "BloodMoon Voice v1.0.2 — Gentle Spatial Audio" --notes-file docs/RELEASE-v1.0.2.md
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
