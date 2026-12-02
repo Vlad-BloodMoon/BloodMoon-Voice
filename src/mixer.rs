@@ -106,6 +106,7 @@ pub fn tether(listener: [f64; 3], avatar: [f64; 3]) -> [f64; 3] {
 ///
 /// The quaternion arrives as (x, y, z, w) — llvoicewebrtc.cpp:1231-1236 writes
 /// mListenerRot[0..3] in that order, and LLQuaternion stores x,y,z,w.
+#[allow(dead_code)] // Retained directional geometry; proximity output is balanced.
 fn world_to_local(v: [f64; 3], q: [f64; 4]) -> [f64; 3] {
     // Firestorm sends quaternion components truncated to hundredths. Restore
     // unit length before using the quaternion-vector rotation formula.
@@ -140,6 +141,7 @@ fn world_to_local(v: [f64; 3], q: [f64; 4]) -> [f64; 3] {
 /// We use
 /// the constant-power (sin/cos) law so a source moving across the front does not
 /// change apparent loudness.
+#[allow(dead_code)] // Retained for geometry regression tests and future directional modes.
 pub fn pan_weights(speaker_world: [f64; 3], listener_pos: [f64; 3], listener_rot: [f64; 4]) -> (f32, f32) {
     let rel = [
         speaker_world[0] - listener_pos[0],
