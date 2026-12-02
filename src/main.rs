@@ -531,6 +531,9 @@ impl App {
             room,
             spatial,
         ));
+        if spatial {
+            *sess.spatial_profile.write() = mixer::SpatialProfile::from_wire(&params.spatial_profile);
+        }
         let in_offer = offer.matches("a=candidate:").count() as u32;
         sess.remote_candidates.store(in_offer, Ordering::Relaxed);
 
@@ -611,6 +614,7 @@ impl App {
             region: params.scene.clone(),
             parcel: req.parcel_local_id,
         };
+        *sess.spatial_profile.write() = mixer::SpatialProfile::from_wire(&params.spatial_profile);
         let Some(from) = self.sessions.relocate(&id, to.clone()) else {
             // Already there: nothing to do, and that is success.
             return Ok(json!({ "viewer_session": id, "wolf_moved": true }));
