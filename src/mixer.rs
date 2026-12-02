@@ -150,9 +150,8 @@ pub fn pan_weights(speaker_world: [f64; 3], listener_pos: [f64; 3], listener_rot
     let distance = local[0].hypot(local[1]).hypot(local[2]);
     // A coincident speaker has no direction: centre it.
     let lateral = if distance < 1e-6 { 0.0 } else { -local[1] / distance };
-    // Narrow the stereo image to keep both channels audible even at full lateral offset.
-    // Constant-power pan spans PI/8..3PI/8 (minimum channel gain ~0.383).
-    let angle = (lateral.clamp(-1.0, 1.0) * 0.5 + 1.0) * std::f64::consts::FRAC_PI_4;
+    // lateral is -1 (hard left) .. +1 (hard right); map to 0..PI/2.
+    let angle = (lateral.clamp(-1.0, 1.0) + 1.0) * (std::f64::consts::FRAC_PI_4);
     (angle.cos() as f32, angle.sin() as f32)
 }
 
@@ -240,15 +239,6 @@ mod tests {
 
         let (l, r) = pan_weights([0.0, 10.0, 0.0], [0.0, 0.0, 0.0], ident);
         assert!(l > r, "local +Y should be louder on the left, got l={l} r={r}");
-    }
-
-    #[test]
-    fn spatial_pan_keeps_both_channels_audible() {
-        let ident = [0.0, 0.0, 0.0, 1.0];
-        for pos in [[0.0, 10.0, 0.0], [0.0, -10.0, 0.0], [10.0, 0.0, 0.0]] {
-            let (l, r) = pan_weights(pos, [0.0; 3], ident);
-            assert!(l >= 0.38 && r >= 0.38, "both channels must remain audible: {l}, {r}");
-        }
     }
 
     #[test]
