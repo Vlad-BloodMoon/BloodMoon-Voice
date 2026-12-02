@@ -2,27 +2,27 @@
 
 **[Guide français pas à pas](INSTALLATION_FR.md) · [Téléchargements compilés](TELECHARGEMENTS_FR.md)**
 
-Precompiled OpenSim 0.9.3.1 DLL/PDB package: [download ZIP](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip). No compilation is needed for this matching BloodMoon version. The complete AdHoc feature set requires the **BloodMoon-modified WolfVoice server**, the **matching regional modules** and a **separate conference PHP/MySQL registry**, not stock upstream WolfVoice.
+Precompiled OpenSim 0.9.3.1 DLL/PDB package: [download ZIP](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/WebRTC_Modules_BloodMoon_0.9.3.1-webrtc.3.zip). No compilation is needed for this matching BloodMoon version. The complete AdHoc feature set requires the **BloodMoon-modified WolfVoice server**, the **matching regional modules** and a **separate conference PHP/MySQL registry**, not stock upstream WolfVoice.
 
-For this fork, the current setup.sh on main installs the BloodMoon Voice v1.0.0 server (same original BloodMoon-validated binary) but does NOT create signing keys, install simulator DLLs, or deploy the conference PHP API. Existing servers using the validated `.2/.3` binary need no server replacement for this feature. Historical source tags retain their original installer; use the current script linked below.
+For this fork, the current setup.sh on main installs the BloodMoon Voice v1.0.1 server (balanced proximity audio) but does NOT create signing keys, install simulator DLLs, or deploy the conference PHP API. Existing compatible servers should replace only the binary to obtain the v1.0.1 proximity fix; see [upgrade and manual rollback](UPGRADE-v1.0.1.md). Historical source tags retain their original installer; use the current script linked below.
 Create them manually as described below. Never paste a key into a public issue,
 README, screenshot or download archive.
 
-[Overview and features](../README.md) · [French installation](INSTALLATION_FR.md) · [Release v1.0.0](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.0)
+[Overview and features](../README.md) · [French installation](INSTALLATION_FR.md) · [Release v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1)
 
 This guide is for **new OpenSimulator 0.9.3.1 / .NET 8 installations** and for operators who need to understand how to connect all three projects. Do not rerun an installer on a working production voice host merely to update the documentation.
 
 ## Overview — the three components
 
-1. **Voice server:** [BloodMoon Voice v1.0.0](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.0), a self-hosted modified WebRTC voice server.
+1. **Voice server:** [BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1), a self-hosted modified WebRTC voice server.
 2. **Every simulator:** the **three DLL/PDB pairs** from **[OpenSimulator v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3)**. The correct AdHoc regional DLL is already included. Do **not** replace it with an older standalone DLL.
 3. **AdHoc conferences (separately hosted):** the PHP/MySQL service from [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences). Basic spatial/private/group voice does not require this API; multi-avatar AdHoc text/voice conferences do.
 
-**Quick start for a new Ubuntu 24.04 Linux x86-64 voice host:** prepare your public IP, a real voice DNS name, TCP 9443 for authorized simulator hosts, UDP 40000–40999 for viewers and TCP 80 for certificate issuance if using Certbot standalone. Back up any existing voice files. Download the [BloodMoon Voice installer archive](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/BloodMoon-Voice-installer-v1.0.0.tar.gz), extract it, review `setup.sh` and run it as root. It installs **only the voice host**, downloads and checks the pinned server binary, configures its service and TLS, but does not install simulator modules, keys or the AdHoc API.
+**Quick start for a new Ubuntu 24.04 Linux x86-64 voice host:** prepare your public IP, a real voice DNS name, TCP 9443 for authorized simulator hosts, UDP 40000–40999 for viewers and TCP 80 for certificate issuance if using Certbot standalone. Back up any existing voice files. Download the [BloodMoon Voice installer archive](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/BloodMoon-Voice-installer-v1.0.1.tar.gz), extract it, review `setup.sh` and run it as root. It installs **only the voice host**, downloads and checks the pinned server binary, configures its service and TLS, but does not install simulator modules, keys or the AdHoc API.
 
 ```bash
 mkdir -p "$HOME/bloodmoon-voice-install" && cd "$HOME/bloodmoon-voice-install"
-curl -fL https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.0/BloodMoon-Voice-installer-v1.0.0.tar.gz -o installer.tar.gz
+curl -fL https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/download/v1.0.1/BloodMoon-Voice-installer-v1.0.1.tar.gz -o installer.tar.gz
 mkdir source && tar -xzf installer.tar.gz -C source
 cd source
 less setup.sh
@@ -155,9 +155,9 @@ audio in both directions, then hangup and return to local voice.
 
 ## 6A. BloodMoon multi-avatar IM conferences and optional group voice
 
-**Read the [complete three-project installation guide](COMPLETE_STACK.md).** Required: [BloodMoon Voice server v1.0.0](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.0), **the exact [OpenSimulator module release v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3)** (including the already-integrated AdHoc regional DLL), and the separately installed PHP/MySQL conference registry from [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences). **Do not replace the .3 regional DLL with an older standalone AdHoc DLL.**
+**Read the [complete three-project installation guide](COMPLETE_STACK.md).** Required: [BloodMoon Voice server v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1), **the exact [OpenSimulator module release v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3)** (including the already-integrated AdHoc regional DLL), and the separately installed PHP/MySQL conference registry from [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences). **Do not replace the .3 regional DLL with an older standalone AdHoc DLL.**
 
-**Compatibility warning:** the **stock upstream WolfVoice server has not yet integrated the complete BloodMoon spatial-axis/group-voice work**. The tested complete package is for the [BloodMoon WolfVoice server](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.0) with the [OpenSim WebRTC module `v0.9.3.1-webrtc.3`](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3). Ad-hoc conferences **additionally depend on a separate central conference registry** ([PHP/MySQL source, installation and trust model](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences)). A standalone server and three DLLs **do not** create a conference registry.
+**Compatibility warning:** the **stock upstream WolfVoice server has not yet integrated the complete BloodMoon spatial-axis/group-voice work**. The tested complete package is for the [BloodMoon WolfVoice server](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) with the [OpenSim WebRTC module `v0.9.3.1-webrtc.3`](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3). Ad-hoc conferences **additionally depend on a separate central conference registry** ([PHP/MySQL source, installation and trust model](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences)). A standalone server and three DLLs **do not** create a conference registry.
 
 **For independent self-hosted conferences:** add your **own** conference API address to the existing `[WebRtcVoice]` section without disturbing server URI/key files:
 
