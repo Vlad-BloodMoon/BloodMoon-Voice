@@ -4,7 +4,7 @@
 
 ## 1. Voice server
 
-[BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) is the modified WebRTC voice server, derived from the tested BloodMoon WolfVoice v0.2.0-bloodmoon.4. Install on the voice host using [the French guide](INSTALLATION_FR.md) or [English guide](INSTALLATION.md). Configure TLS, permissions, firewall, private keys and trusted simulator access.
+[BloodMoon Voice v1.0.2](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2) is the modified WebRTC voice server, derived from the tested BloodMoon WolfVoice v0.2.0-bloodmoon.4. Install on the voice host using [the French guide](INSTALLATION_FR.md) or [English guide](INSTALLATION.md). Configure TLS, permissions, firewall, private keys and trusted simulator access.
 
 ## 2. OpenSimulator modules — EXACT pinned version
 
@@ -42,4 +42,4 @@ Restart each updated simulator, then test proximity audio, private voice, multi-
 
 **There are three projects, but NOT three DLL installations.** The standalone AdHoc project supplies the conference PHP/MySQL service and development sources. Its compatible regional DLL has already been integrated into OpenSimulator v0.9.3.1-webrtc.3.
 
-**En français :** utiliser le serveur BloodMoon Voice v1.0.1, les TROIS paires DLL/PDB de la release OpenSimulator v0.9.3.1-webrtc.3 sur chaque simulateur, puis installer séparément l'API PHP/MySQL du dépôt OpenSimulator-AdHocConferences pour les conférences auto-hébergées. Ne surtout pas remplacer la DLL régionale .3 par une ancienne DLL AdHoc. La configuration ConferenceApiUrl est nécessaire sur chaque simulateur participant.
+**En français :** utiliser le serveur BloodMoon Voice v1.0.2, les TROIS paires DLL/PDB de la release OpenSimulator v0.9.3.1-webrtc.3 sur chaque simulateur, puis installer séparément l'API PHP/MySQL du dépôt OpenSimulator-AdHocConferences pour les conférences auto-hébergées. Ne surtout pas remplacer la DLL régionale .3 par une ancienne DLL AdHoc. La configuration ConferenceApiUrl est nécessaire sur chaque simulateur participant.

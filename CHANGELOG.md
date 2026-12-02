@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.2 — 2026-12-02: gentle directional proximity / spatialisation douce
+
+- Restore directional stereo with fixed 80/60 maximum coefficients, 70.7/70.7 at centre, constant power before encoding. Distance attenuation unchanged.
+- Tests cover mirrored positions and moving listeners/guides across 360 orientations at four distances; field acceptance on BloodMoon confirmed by operator.
+- No DLL, key or configuration change; private/group/AdHoc paths unchanged. Manual rollback to v1.0.1 supported.
+- [Upgrade EN](docs/UPGRADE-v1.0.2.md) · [Mise à jour FR](docs/UPGRADE-v1.0.2.fr.md)
+
 ## v1.0.1 — 2026-12-02: balanced proximity voice / voix de proximité équilibrée
 
 - Equal left/right output for nearby avatar and NPC speech, retaining distance attenuation, per-participant gain/mute and prior fixes. Directional panning is intentionally disabled in proximity mixing; geometry helpers are retained.

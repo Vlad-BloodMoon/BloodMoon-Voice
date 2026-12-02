@@ -1,0 +1,5 @@
+# Experimental gentle proximity audio / Voix de proximité expérimentale
+
+Fixed 80/60 maximum amplitude coefficients (2.50 dB interchannel difference); centre 0.707/0.707. Constant power before clipping and encoding. Distance attenuation unchanged; speaker heading does not aim speech. Existing listener position/orientation and corrected quaternion geometry retained. No DLL, authentication, private/group/AdHoc changes. No configurable strength yet. Field validation required: same speaker at equal distances left/right/front/back; guide walking with listener, turning, camera movement in avatar mode, and distance attenuation. Root cause of earlier dropouts and actual viewer stereo negotiation remain unconfirmed. Keep v1.0.1 for manual rollback.
+
+FR : coefficients maximaux 80/60, puissance constante avant encodage, atténuation inchangée. Tester notamment le guide en déplacement, les rotations et la caméra en mode avatar. Aucun changement de DLL ou de configuration. Version expérimentale uniquement, retour manuel vers v1.0.1.

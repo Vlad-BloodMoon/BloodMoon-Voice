@@ -612,8 +612,8 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     continue; // out of range entirely
                 }
                 gain *= dg;
-                // Distance-only proximity: identical audio in both ears, independent of heading.
-                (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2)
+                // Gentle directional proximity; neither channel can be silenced by panning.
+                mixer::proximity_pan_weights(sstate.avatar_pos, lstate.listener_pos, lstate.listener_rot)
             } else {
                 // Group/IM voice is not positional: centre everyone.
                 (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2)
@@ -642,7 +642,7 @@ pub fn mix_room_with(members: &[Arc<Session>], npcs: &[Arc<crate::npc::NpcFrame>
                     continue;
                 }
                 gain *= dg;
-                let pan = (std::f32::consts::FRAC_1_SQRT_2, std::f32::consts::FRAC_1_SQRT_2);
+                let pan = mixer::proximity_pan_weights(npc.pos, lstate.listener_pos, lstate.listener_rot);
                 contributions.push(mixer::Contribution { frame: &npc.frame, gain, pan });
             }
         }
@@ -865,25 +865,54 @@ mod tests {
     }
 
     #[test]
-    fn proximity_is_equally_audible_in_all_directions() {
+    fn proximity_keeps_power_and_both_channels_while_following_a_guide() {
         let listener = session("a", "agent-a", [0.0; 3]);
         let speaker = session("b", "agent-b", [3.0, 0.0, 0.0]);
-        for degrees in 0..360 {
-            let angle = (degrees as f64).to_radians();
-            listener.apply_data(&proto::ViewerDataMessage {
-                listener_rot: Some([0.0, 0.0, (angle / 2.0).sin(), (angle / 2.0).cos()]),
-                ..Default::default()
-            });
-            speaker.apply_data(&proto::ViewerDataMessage {
-                avatar_pos: Some([3.0 * angle.cos(), 3.0 * angle.sin(), 0.0]),
-                ..Default::default()
-            });
-            loud(&speaker);
-            let out = mix_room(&[listener.clone(), speaker.clone()]);
-            let audio = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
-            assert!(audio.iter().any(|s| s.abs() > 0.01));
-            assert!(audio.as_chunks::<2>().0.iter().all(|p| p[0] == p[1]));
+        for distance in [3.0_f64, 20.0, 35.0, 50.0] {
+            for degrees in 0..360 {
+                let angle = (degrees as f64).to_radians();
+                let x = 256000.0 + degrees as f64 * 0.1;
+                let origin = [x, 768000.0, 25.0];
+                listener.apply_data(&proto::ViewerDataMessage {
+                    avatar_pos: Some(origin),
+                    listener_pos: Some(origin),
+                    listener_rot: Some([0.0, 0.0, (angle / 2.0).sin(), (angle / 2.0).cos()]),
+                    ..Default::default()
+                });
+                speaker.apply_data(&proto::ViewerDataMessage {
+                    avatar_pos: Some([x + distance, origin[1], origin[2]]),
+                    avatar_rot: Some([0.0, 0.0, (-angle / 2.0).sin(), (-angle / 2.0).cos()]),
+                    ..Default::default()
+                });
+                loud(&speaker);
+                let out = mix_room(&[listener.clone(), speaker.clone()]);
+                let audio = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
+                let amplitude = 0.4 * mixer::distance_gain(distance);
+                for p in audio.as_chunks::<2>().0 {
+                    assert!(p[0] >= amplitude * 0.5999 && p[1] >= amplitude * 0.5999);
+                    assert!(p[0] <= amplitude * 0.8001 && p[1] <= amplitude * 0.8001);
+                    assert!((p[0]*p[0] + p[1]*p[1] - amplitude*amplitude).abs() < 1e-6);
+                }
+            }
         }
+    }
+
+    #[test]
+    fn proximity_left_right_are_mirrored_at_equal_distance() {
+        let listener = session("a", "agent-a", [0.0; 3]);
+        let speaker = session("b", "agent-b", [0.0, 5.0, 0.0]);
+        loud(&speaker);
+        let out = mix_room(&[listener.clone(), speaker.clone()]);
+        let left = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
+        speaker.apply_data(&proto::ViewerDataMessage {
+            avatar_pos: Some([0.0, -5.0, 0.0]),
+            ..Default::default()
+        });
+        loud(&speaker);
+        let out = mix_room(&[listener, speaker]);
+        let right = &out.iter().find(|o| o.session.id == "a").unwrap().stereo;
+        assert!((left[0] - 0.32).abs() < 1e-6 && (left[1] - 0.24).abs() < 1e-6);
+        assert!((right[0] - left[1]).abs() < 1e-6 && (right[1] - left[0]).abs() < 1e-6);
     }
 
     #[test]

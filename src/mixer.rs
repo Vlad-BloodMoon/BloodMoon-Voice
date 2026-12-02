@@ -106,7 +106,6 @@ pub fn tether(listener: [f64; 3], avatar: [f64; 3]) -> [f64; 3] {
 ///
 /// The quaternion arrives as (x, y, z, w) — llvoicewebrtc.cpp:1231-1236 writes
 /// mListenerRot[0..3] in that order, and LLQuaternion stores x,y,z,w.
-#[allow(dead_code)] // Retained directional geometry; proximity output is balanced.
 fn world_to_local(v: [f64; 3], q: [f64; 4]) -> [f64; 3] {
     // Firestorm sends quaternion components truncated to hundredths. Restore
     // unit length before using the quaternion-vector rotation formula.
@@ -141,7 +140,6 @@ fn world_to_local(v: [f64; 3], q: [f64; 4]) -> [f64; 3] {
 /// We use
 /// the constant-power (sin/cos) law so a source moving across the front does not
 /// change apparent loudness.
-#[allow(dead_code)] // Retained for geometry regression tests and future directional modes.
 pub fn pan_weights(speaker_world: [f64; 3], listener_pos: [f64; 3], listener_rot: [f64; 4]) -> (f32, f32) {
     let rel = [
         speaker_world[0] - listener_pos[0],
@@ -155,6 +153,17 @@ pub fn pan_weights(speaker_world: [f64; 3], listener_pos: [f64; 3], listener_rot
     // lateral is -1 (hard left) .. +1 (hard right); map to 0..PI/2.
     let angle = (lateral.clamp(-1.0, 1.0) + 1.0) * (std::f64::consts::FRAC_PI_4);
     (angle.cos() as f32, angle.sin() as f32)
+}
+
+/// Gentle constant-power proximity pan: at the extreme, 0.8 / 0.6.
+/// Preserve the corrected geometry and limit only the angle of the stereo mix.
+pub fn proximity_pan_weights(speaker_world: [f64; 3], listener_pos: [f64; 3], listener_rot: [f64; 4]) -> (f32, f32) {
+    let (left, right) = pan_weights(speaker_world, listener_pos, listener_rot);
+    let angle = (right as f64).atan2(left as f64);
+    let centre = std::f64::consts::FRAC_PI_4;
+    let limit = centre - 0.6_f64.asin();
+    let gentle = centre + (angle - centre) * (limit / centre);
+    (gentle.cos() as f32, gentle.sin() as f32)
 }
 
 /// RMS level of a mono frame, mapped to the viewer's 0-128 `p` scale.
