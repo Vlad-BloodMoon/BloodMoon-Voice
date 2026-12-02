@@ -74,6 +74,9 @@ pub struct RpcParams {
     /// the port could claim any userID and scene (security scan H5).
     #[serde(default)]
     pub key: String,
+    /// Optional relay-supplied settings, never read from the viewer request.
+    #[serde(default)]
+    pub spatial_profile: Value,
 }
 
 /// Build a success reply.
