@@ -2,7 +2,7 @@
 
 **Self-hosted WebRTC voice and multi-avatar conferences for OpenSimulator 0.9.3.1 / .NET 8.**
 
-**[Lire la documentation complète en français](README.fr.md)** · [English installation guide](docs/INSTALLATION.md) · [Downloads](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1)
+**[Lire la documentation complète en français](README.fr.md)** · [English installation guide](docs/INSTALLATION.md) · [Downloads](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2)
 
 BloodMoon Voice allows an OpenSimulator grid to operate its **own voice server** instead of relying on Vivox. Based on the original WolfVoice project, it integrates BloodMoon's tested spatial-audio corrections, private calls, regular OpenSimulator group calls, and ad-hoc multi-avatar conferences with optional voice.
 
@@ -10,7 +10,7 @@ BloodMoon Voice allows an OpenSimulator grid to operate its **own voice server**
 
 | Function | Experience |
 | --- | --- |
-| **Spatial voice** | Hear other avatars nearby, with distance-based audio with equal left/right channels. |
+| **Spatial voice** | Hear other avatars nearby, with distance-based audio with gentle directional stereo (80/60 maximum channel coefficients). |
 | **Private calls** | Start a voice call directly from a two-person instant-message conversation. |
 | **OpenSimulator group voice** | Use voice invitations and calls in existing group conversations. |
 | **Ad-hoc text conferences** | Start a multi-avatar IM conversation without creating an OpenSimulator group. |
@@ -26,7 +26,7 @@ Spatial/private/group voice requires the first two components below. **Ad-hoc IM
 
 | Order | Project | Install |
 | --- | --- | --- |
-| **1 — Voice backend** | [BloodMoon Voice v1.0.1](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) | The WebRTC voice server on your host. |
+| **1 — Voice backend** | [BloodMoon Voice v1.0.2](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2) | The WebRTC voice server on your host. |
 | **2 — Simulator integration** | [OpenSimulator v0.9.3.1-webrtc.3](https://github.com/Vlad-BloodMoon/opensim/releases/tag/v0.9.3.1-webrtc.3) | **All three matching DLL/PDB pairs** on each participating simulator. |
 | **3 — Ad-hoc registry** | [OpenSimulator-AdHocConferences](https://github.com/Vlad-BloodMoon/OpenSimulator-AdHocConferences) | Separately hosted PHP/MySQL conference API for ad-hoc conferences. |
 
@@ -57,7 +57,7 @@ The standalone AdHoc PHP backend supports `authorization_source = local`, with t
 
 ## Releases, development and credit
 
-The [BloodMoon Voice v1.0.1 release](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.1) publishes the exact field-tested static Linux x86-64 binary, the unchanged matching modules and the updated installer. Use `BloodMoon-Voice-installer-v1.0.1.tar.gz` for new installations. Existing compatible servers need only a binary upgrade; see [upgrade and manual rollback](docs/UPGRADE-v1.0.1.md).
+The [BloodMoon Voice v1.0.2 release](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/releases/tag/v1.0.2) publishes the exact field-tested static Linux x86-64 binary, the unchanged matching modules and the updated installer. Use `BloodMoon-Voice-installer-v1.0.2.tar.gz` for new installations. Existing compatible servers need only a binary upgrade; see [upgrade and manual rollback](docs/UPGRADE-v1.0.2.md).
 
 To create your own derivative, use **Fork**, clone your fork and develop on your own branch. This repository preserves the BloodMoon-specific source baseline from the former fork; historical GitHub issues and commit history were not migrated.
 
