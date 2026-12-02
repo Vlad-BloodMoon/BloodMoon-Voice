@@ -29,7 +29,7 @@ REPO="Vlad-BloodMoon/BloodMoon-Voice"
 # Pin the BloodMoon-validated server release (binary unchanged since bloodmoon.2).
 # This script installs ONLY the server; OpenSimulator DLLs and conference API
 # are separate, and hosted BloodMoon access requires operator authorization.
-RELEASE_TAG="v1.0.0"
+RELEASE_TAG="v1.0.1"
 PREFIX="${PREFIX:-/usr/local/bin}"
 CONFDIR="/etc/wolfvoice"
 TLSDIR="$CONFDIR/tls"
