@@ -2,7 +2,7 @@ name: Build spatial voice test binary
 on:
   push:
     branches: ["fix/spatial-listener-axes", "fix/spatial-voice-stereo-balance"]
-    paths: ["src/**", "Cargo.*", ".github/workflows/spatial-build.yml"]
+    paths: ["src/**", "tests/**", "Cargo.*", ".github/workflows/spatial-build.yml"]
   workflow_dispatch:
 permissions:
   contents: read
