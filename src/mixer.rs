@@ -68,6 +68,62 @@ pub const MAX_DISTANCE: f64 = 60.0;
 /// not clamp.
 pub const MAX_AUDIO_DIST: f64 = 50.0;
 
+/// Optional per-simulator audio profile. Missing or invalid settings retain safe defaults.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpatialProfile {
+    pub reference: f64,
+    pub maximum: f64,
+    pub strength: Option<f64>,
+}
+impl Default for SpatialProfile {
+    fn default() -> Self {
+        Self { reference: REF_DISTANCE, maximum: MAX_DISTANCE, strength: None }
+    }
+}
+impl SpatialProfile {
+    pub fn from_wire(value: &serde_json::Value) -> Self {
+        let mut p = Self::default();
+        if value.is_null() { return p; }
+        let Some(obj) = value.as_object() else {
+            log::warn!("invalid spatial profile; defaults used");
+            return p;
+        };
+        let read = |key: &str, low: f64, high: f64| -> Option<f64> {
+            let v = obj.get(key)?;
+            let n = v.as_f64().filter(|n| n.is_finite() && *n >= low && *n <= high);
+            if n.is_none() { log::warn!("invalid spatial setting {}; default used", key); }
+            n
+        };
+        p.reference = read("reference_distance", 0.0, 255.0).unwrap_or(REF_DISTANCE);
+        p.maximum = read("max_distance", 1.0, 256.0).unwrap_or(MAX_DISTANCE);
+        if p.reference >= p.maximum {
+            log::warn!("invalid spatial distance pair; default distances used");
+            p.reference = REF_DISTANCE;
+            p.maximum = MAX_DISTANCE;
+        }
+        p.strength = read("spatial_strength", 0.0, 100.0);
+        p
+    }
+    pub fn gain(self, distance: f64) -> f32 {
+        if self.reference == REF_DISTANCE && self.maximum == MAX_DISTANCE {
+            return distance_gain(distance);
+        }
+        if distance <= self.reference { return 1.0; }
+        if distance >= self.maximum { return 0.0; }
+        (1.0 - (distance - self.reference) / (self.maximum - self.reference)) as f32
+    }
+    pub fn pan(self, speaker: [f64; 3], listener: [f64; 3], rotation: [f64; 4]) -> (f32, f32) {
+        let Some(strength) = self.strength else {
+            return proximity_pan_weights(speaker, listener, rotation);
+        };
+        let (left, right) = pan_weights(speaker, listener, rotation);
+        let centre = std::f64::consts::FRAC_PI_4;
+        let angle = (right as f64).atan2(left as f64);
+        let angle = centre + (angle - centre) * strength / 100.0;
+        (angle.cos() as f32, angle.sin() as f32)
+    }
+}
+
 /// Distance attenuation, linear model.
 pub fn distance_gain(distance: f64) -> f32 {
     if distance <= REF_DISTANCE {
@@ -300,5 +356,27 @@ mod tests {
             (loud as f32 / crate::proto::LEVEL_SCALE_TO_WIRE) > crate::proto::SPEAKING_AUDIO_LEVEL,
             "loud frame level {loud} should read as speaking"
         );
+    }
+}
+
+#[cfg(test)]
+mod spatial_profile_tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn defaults_and_invalid_values() {
+        let d = SpatialProfile::from_wire(&json!(null));
+        assert_eq!(d, SpatialProfile::default());
+        assert_eq!(SpatialProfile::from_wire(&json!({"reference_distance":90,"max_distance":20,"spatial_strength":101})), d);
+        assert_eq!(d.pan([0.,5.,0.],[0.;3],[0.,0.,0.,1.]), proximity_pan_weights([0.,5.,0.],[0.;3],[0.,0.,0.,1.]));
+    }
+    #[test]
+    fn optional_overrides() {
+        let p = SpatialProfile::from_wire(&json!({"max_distance":20,"spatial_strength":0}));
+        assert_eq!(p.reference,10.);
+        assert_eq!(p.gain(15.),0.5);
+        let (l,r)=p.pan([0.,5.,0.],[0.;3],[0.,0.,0.,1.]);
+        assert_eq!(l,r);
+        assert!((l*l+r*r-1.).abs()<1e-6);
     }
 }
