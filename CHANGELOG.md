@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.1 — 2026-12-02: balanced proximity voice / voix de proximité équilibrée
+
+- Equal left/right output for nearby avatar and NPC speech, retaining distance attenuation, per-participant gain/mute and prior fixes. Directional panning is intentionally disabled in proximity mixing; geometry helpers are retained.
+- Identical compatible OpenSimulator modules (`v0.9.3.1-webrtc.3`); no DLL or configuration changes for existing compatible deployments. Private/group/AdHoc paths unchanged.
+- Validated proximity fix in-world on BloodMoon; regression tests and baseline x86-64 TLS/RPC smoke test passed in [run 46839479663](https://github.com/Vlad-BloodMoon/BloodMoon-Voice/actions/runs/46839479663). Other grids and full post-update conference regression are not independently validated.
+- FR : voix de proximité identique à gauche et à droite, atténuation selon la distance conservée. Mise à jour du seul binaire serveur, avec restauration manuelle possible.
+- [Upgrade EN](docs/UPGRADE-v1.0.1.md) · [Mise à jour FR](docs/UPGRADE-v1.0.1.fr.md)
+
+
 ## v0.2.0-bloodmoon.4 — 2026-11-07: complete BloodMoon group voice and AdHoc conferences
 
 - **Same proven WolfVoice server binary** as `v0.2.0-bloodmoon.2/.3`; spatial-axis correction and baseline x86-64 non-AVX compatibility preserved; no server restart required for users of the existing validated binary.
